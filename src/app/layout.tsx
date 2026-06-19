@@ -15,6 +15,22 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Saransh Verma — Accountant & Homelab Architect",
   description: "Personal website of Saransh Verma, accountant and homelab enthusiast based in Calgary, Alberta. Self-hosted infrastructure, financial modeling, and more.",
+  openGraph: {
+    title: "Saransh Verma — Accountant & Homelab Architect",
+    description: "Personal website of Saransh Verma, accountant and homelab enthusiast based in Calgary, Alberta. Self-hosted infrastructure, financial modeling, and more.",
+    url: "https://saranshverma.com",
+    siteName: "Saransh Verma",
+    locale: "en_CA",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Saransh Verma — Accountant & Homelab Architect",
+    description: "Personal website of Saransh Verma, accountant and homelab enthusiast based in Calgary, Alberta.",
+  },
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({

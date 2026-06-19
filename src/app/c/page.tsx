@@ -8,10 +8,10 @@ export default function VersionC() {
       {/* Nav */}
       <nav className="fixed top-0 w-full bg-gray-950/90 backdrop-blur-md border-b border-emerald-500/10 z-50">
         <div className="max-w-7xl mx-auto px-8 py-4 flex justify-between items-center">
-          <Link href="/" className="text-sm text-gray-500 hover:text-white transition">← Back</Link>
+          <Link href="/c" className="text-sm text-gray-400 hover:text-white transition font-mono">home</Link>
           <div className="flex items-center gap-6">
-            <Link href="/c/projects" className="text-xs text-gray-500 hover:text-white transition font-mono">Projects</Link>
-            <Link href="/c/projects" className="text-xs text-gray-500 hover:text-white transition font-mono">Contact</Link>
+            <Link href="/c/projects" className="text-xs text-gray-500 hover:text-white transition font-mono">projects</Link>
+            <Link href="/c/projects#contact" className="text-xs text-gray-500 hover:text-white transition font-mono">contact</Link>
           </div>
         </div>
       </nav>
@@ -95,7 +95,6 @@ export default function VersionC() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="border-t border-gray-800 py-8 max-w-7xl mx-auto px-8">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-gray-600 text-sm font-mono">© 2026 Saransh Verma</p>

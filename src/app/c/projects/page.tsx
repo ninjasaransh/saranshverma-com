@@ -9,7 +9,7 @@ export default function ProjectsPage() {
       {/* Nav */}
       <nav className="fixed top-0 w-full bg-gray-950/90 backdrop-blur-md border-b border-emerald-500/10 z-50">
         <div className="max-w-7xl mx-auto px-8 py-4 flex justify-between items-center">
-          <Link href="/c" className="text-sm text-gray-500 hover:text-white transition">← Back</Link>
+          <Link href="/c" className="text-sm text-gray-400 hover:text-white transition font-mono">← home</Link>
           <span className="text-xs text-emerald-400 uppercase tracking-widest font-mono">Projects</span>
         </div>
       </nav>
@@ -20,7 +20,7 @@ export default function ProjectsPage() {
       </section>
 
       {/* Projects */}
-      <section className="py-24 max-w-7xl mx-auto px-8">
+      <section id="projects" className="py-24 max-w-7xl mx-auto px-8">
         <h2 className="text-sm uppercase tracking-widest text-emerald-400 mb-4 font-mono">// Projects</h2>
         <div className="w-24 h-1 bg-emerald-500 rounded mb-12" />
         <div className="space-y-6">
@@ -32,7 +32,7 @@ export default function ProjectsPage() {
             { name: "Media Pipeline", desc: "Fully automated media pipeline. Jellyfin + Sonarr + Radarr + qBittorrent.", tags: ["Jellyfin", "Sonarr", "Radarr"], status: "live" },
             { name: "Local AI", desc: "Ollama running Mistral 7B with Open WebUI. No cloud dependency.", tags: ["Ollama", "Mistral", "AI"], status: "live" },
           ].map((project, i) => (
-            <div key={i} className={`bg-gray-900/50 border rounded-xl p-6 hover:border-emerald-500/30 transition ${project.highlight ? "border-emerald-500/40 bg-emerald-500/5" : "border-gray-800"}`}>
+            <div key={project.name} className={`bg-gray-900/50 border rounded-xl p-6 hover:border-emerald-500/30 transition ${project.highlight ? "border-emerald-500/40 bg-emerald-500/5" : "border-gray-800"}`}>
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
                   <h3 className="text-lg font-semibold font-mono text-emerald-400">{project.name}</h3>
@@ -72,7 +72,7 @@ export default function ProjectsPage() {
       </section>
 
       {/* Contact */}
-      <section className="py-24 max-w-7xl mx-auto px-8">
+      <section id="contact" className="py-24 max-w-7xl mx-auto px-8">
         <div className="bg-gray-900/50 border border-emerald-500/20 rounded-2xl p-12 text-center space-y-6">
           <h2 className="text-4xl font-bold">Get in Touch</h2>
           <p className="text-gray-400 max-w-lg mx-auto">Looking for an accountant who understands tech? Or want to talk homelab? Let&apos;s connect.</p>

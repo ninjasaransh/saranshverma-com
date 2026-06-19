@@ -6,8 +6,11 @@ export default function VersionA() {
       {/* Navigation */}
       <nav className="fixed top-0 w-full bg-gray-950/80 backdrop-blur-md border-b border-gray-800/50 z-50">
         <div className="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
-          <Link href="/" className="text-sm text-gray-500 hover:text-white transition">← Back</Link>
-          <span className="text-xs text-gray-600 uppercase tracking-widest">Version A</span>
+          <Link href="/c" className="text-sm text-gray-500 hover:text-white transition">← Back</Link>
+          <div className="flex items-center gap-4">
+            <Link href="/c" className="text-xs text-gray-600 hover:text-white transition">Version C</Link>
+            <span className="text-xs text-gray-600 uppercase tracking-widest">Version A</span>
+          </div>
         </div>
       </nav>
 
