@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
-const API = "http://127.0.0.1:3099";
+const API = "http://10.0.0.119:3099";
 
 interface Tender {
   id: string;
