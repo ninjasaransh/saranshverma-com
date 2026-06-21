@@ -77,14 +77,20 @@ export default function TendersPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold font-mono text-emerald-400">// Government Tender Monitor</h1>
           <p className="text-gray-500 text-sm mt-2">
-            Scraping canadabuys.canada.ca for low-capital service tenders.
+            Scanning {[
+              'CanadaBuys (Federal)',
+              'Alberta Purchasing Connection',
+              'BC Bid',
+              'MERX (National)',
+              'Saskatchewan Tenders',
+            ].join(', ')} every 4 hours.
             {stats?.lastRun && (
               <span className="ml-2">Last scan: {new Date(stats.lastRun).toLocaleString()}</span>
             )}
           </p>
           {stats?.total === 0 && (
             <div className="mt-3 bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 text-amber-400 text-sm">
-              <strong>Note:</strong> canadabuys.ca is currently undergoing SAP Ariba maintenance. Tender data will appear automatically when the system is back online. The scraper checks every 4 hours.
+              <strong>Note:</strong> Some sites are under maintenance. Tender data will appear automatically when systems come back online.
             </div>
           )}
         </div>
