@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import FinancialModel from "../FinancialModel";
+import dynamic from "next/dynamic";
+
+const FinancialModel = dynamic(() => import("../FinancialModel"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center py-32">
+      <div className="text-emerald-400 font-mono text-sm animate-pulse">Loading financial model...</div>
+    </div>
+  ),
+});
 
 export default function ProjectsPage() {
   return (
@@ -10,17 +19,16 @@ export default function ProjectsPage() {
       <nav className="fixed top-0 w-full bg-gray-950/90 backdrop-blur-md border-b border-emerald-500/10 z-50">
         <div className="max-w-7xl mx-auto px-8 py-4 flex justify-between items-center">
           <Link href="/c" className="text-sm text-gray-400 hover:text-white transition font-mono">← home</Link>
-          <span className="text-xs text-emerald-400 uppercase tracking-widest font-mono">Projects</span>
+          <div className="flex items-center gap-6">
+            <span className="text-xs text-emerald-400 uppercase tracking-widest font-mono">Projects</span>
+            <a href="#model" className="text-xs text-gray-500 hover:text-white transition font-mono">financial model</a>
+            <a href="#contact" className="text-xs text-gray-500 hover:text-white transition font-mono">contact</a>
+          </div>
         </div>
       </nav>
 
-      {/* Financial Model */}
-      <section className="py-24 max-w-[1600px] mx-auto px-8 pt-28">
-        <FinancialModel />
-      </section>
-
-      {/* Projects */}
-      <section id="projects" className="py-24 max-w-7xl mx-auto px-8">
+      {/* Projects — comes first now */}
+      <section id="projects" className="py-24 max-w-7xl mx-auto px-8 pt-28">
         <h2 className="text-sm uppercase tracking-widest text-emerald-400 mb-4 font-mono">// Projects</h2>
         <div className="w-24 h-1 bg-emerald-500 rounded mb-12" />
         <div className="space-y-6">
@@ -31,7 +39,7 @@ export default function ProjectsPage() {
             { name: "Self-Hosted Cloud", desc: "Nextcloud with MariaDB and Redis — private cloud storage and collaboration.", tags: ["Nextcloud", "MariaDB", "Redis"], status: "live" },
             { name: "Media Pipeline", desc: "Fully automated media pipeline. Jellyfin + Sonarr + Radarr + qBittorrent.", tags: ["Jellyfin", "Sonarr", "Radarr"], status: "live" },
             { name: "Local AI", desc: "Ollama running Mistral 7B with Open WebUI. No cloud dependency.", tags: ["Ollama", "Mistral", "AI"], status: "live" },
-          ].map((project, i) => (
+          ].map((project) => (
             <div key={project.name} className={`bg-gray-900/50 border rounded-xl p-6 hover:border-emerald-500/30 transition ${project.highlight ? "border-emerald-500/40 bg-emerald-500/5" : "border-gray-800"}`}>
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
@@ -42,8 +50,8 @@ export default function ProjectsPage() {
               </div>
               <p className="text-gray-400 mb-4 leading-relaxed">{project.desc}</p>
               <div className="flex flex-wrap gap-2">
-                {project.tags.map((tag, j) => (
-                  <span key={j} className="text-xs px-3 py-1 bg-gray-800 text-gray-400 rounded-full">{tag}</span>
+                {project.tags.map((tag) => (
+                  <span key={tag} className="text-xs px-3 py-1 bg-gray-800 text-gray-400 rounded-full">{tag}</span>
                 ))}
               </div>
             </div>
@@ -62,13 +70,20 @@ export default function ProjectsPage() {
             { label: "Storage", value: "18.5 TB", sub: "3x HDD + 1x SSD" },
             { label: "Containers", value: "17+", sub: "Docker" },
           ].map((stat, i) => (
-            <div key={i} className="bg-gray-900/50 border border-gray-800 rounded-xl p-6 text-center">
+            <div key={stat.label} className="bg-gray-900/50 border border-gray-800 rounded-xl p-6 text-center">
               <div className="text-emerald-400 text-xs uppercase tracking-widest mb-2 font-mono">{stat.label}</div>
               <div className="text-2xl font-bold mb-1">{stat.value}</div>
               <div className="text-gray-500 text-sm">{stat.sub}</div>
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Financial Model — below projects */}
+      <section id="model" className="py-24 max-w-[1600px] mx-auto px-8">
+        <h2 className="text-sm uppercase tracking-widest text-emerald-400 mb-4 font-mono">// Financial Model</h2>
+        <div className="w-24 h-1 bg-emerald-500 rounded mb-12" />
+        <FinancialModel />
       </section>
 
       {/* Contact */}
