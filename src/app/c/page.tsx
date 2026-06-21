@@ -91,6 +91,59 @@ export default function VersionC() {
         </div>
       </section>
 
+      {/* Experience & Education Timeline */}
+      <section className="py-32 max-w-7xl mx-auto px-8">
+        <div className="grid md:grid-cols-3 gap-12">
+          <div>
+            <h2 className="text-sm uppercase tracking-widest text-emerald-400 mb-4 font-mono">// Experience & Education</h2>
+            <div className="w-24 h-1 bg-emerald-500 rounded" />
+          </div>
+          <div className="md:col-span-2">
+            {/* Timeline */}
+            <div className="relative border-l border-gray-800 ml-3 space-y-10">
+              {/* Experience */}
+              <TimelineItem
+                year="2024 — Present"
+                title="Accountant"
+                org="Stride Capital"
+                desc="Financial reporting, analysis, and accounting operations. Building financial models and automating reporting processes."
+                tag="Work"
+              />
+              <TimelineItem
+                year="2022 — 2024"
+                title="Junior Accountant"
+                org="Calgary, AB"
+                desc="Bookkeeping, tax preparation, and financial reporting for small to medium businesses."
+                tag="Work"
+              />
+              {/* Education */}
+              <TimelineItem
+                year="2018 — 2022"
+                title="Bachelor of Commerce"
+                org="University of Calgary"
+                desc="Major in Accounting. Dean's List. Coursework in financial modeling, taxation, and auditing."
+                tag="Education"
+              />
+              {/* Certifications */}
+              <TimelineItem
+                year="2023"
+                title="CPA Candidate"
+                org="CPA Alberta"
+                desc="Completed CPA Professional Education Program (PEP). Currently completing practical experience requirements."
+                tag="Certification"
+              />
+              <TimelineItem
+                year="2021"
+                title="Google Data Analytics Certificate"
+                org="Google / Coursera"
+                desc="Data analysis, SQL, Tableau, and R programming for business intelligence."
+                tag="Certification"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* About */}
       <section className="py-32 max-w-7xl mx-auto px-8">
         <div className="grid md:grid-cols-3 gap-12">
@@ -129,6 +182,31 @@ export default function VersionC() {
           <p className="text-gray-600 text-sm font-mono">Self-hosted in Calgary, Alberta 🇨🇦</p>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function TimelineItem({ year, title, org, desc, tag }: {
+  year: string; title: string; org: string; desc: string; tag: string;
+}) {
+  const tagColors: Record<string, string> = {
+    Work: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+    Education: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+    Certification: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+  };
+  return (
+    <div className="relative pl-8">
+      {/* Dot */}
+      <div className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-gray-950" />
+      <div className="space-y-2">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="text-xs text-gray-500 font-mono">{year}</span>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full border ${tagColors[tag] || "bg-gray-800 text-gray-400 border-gray-700"}`}>{tag}</span>
+        </div>
+        <h3 className="text-base font-semibold text-white">{title}</h3>
+        <p className="text-sm text-emerald-400 font-mono">{org}</p>
+        <p className="text-sm text-gray-400 leading-relaxed">{desc}</p>
+      </div>
     </div>
   );
 }
