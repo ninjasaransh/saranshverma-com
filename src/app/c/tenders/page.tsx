@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
-const API = "http://10.0.0.119:3099";
+const API = ""; // Use relative path via Next.js rewrite
 
 interface Tender {
   id: string; title: string; agency: string; deadline: string;
