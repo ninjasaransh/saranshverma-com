@@ -12,6 +12,7 @@ export default function VersionC() {
           <div className="flex items-center gap-6">
             <Link href="/c/projects" className="text-xs text-gray-500 hover:text-white transition font-mono">projects</Link>
             <Link href="/c/tenders" className="text-xs text-gray-500 hover:text-white transition font-mono">tenders</Link>
+            <a href="http://10.0.0.119:3098" target="_blank" rel="noopener noreferrer" className="text-xs text-gray-500 hover:text-white transition font-mono">jobs</a>
             <Link href="/c/projects#contact" className="text-xs text-gray-500 hover:text-white transition font-mono">contact</Link>
           </div>
         </div>
