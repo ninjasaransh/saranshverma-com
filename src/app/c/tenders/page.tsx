@@ -3,28 +3,29 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
-const API = ""; // Use relative path via Next.js rewrite
+const API = "";
 
 interface Tender {
   id: string; title: string; agency: string; deadline: string;
   description: string; value: string | null; category: string;
   url: string; source: string; discoveredAt: string; status: string;
+  postedDate?: string;
 }
 
 const SOURCES = [
-  { key: 'canadabuys', label: 'CanadaBuys', flag: '🇨🇦', region: 'Federal' },
-  { key: 'alberta', label: 'Alberta', flag: '🏔️', region: 'Provincial' },
-  { key: 'bc', label: 'British Columbia', flag: '🌲', region: 'Provincial' },
-  { key: 'saskatchewan', label: 'Saskatchewan', flag: '🌾', region: 'Provincial' },
-  { key: 'manitoba', label: 'Manitoba', flag: '🦬', region: 'Provincial' },
-  { key: 'ontario', label: 'Ontario', flag: '🍁', region: 'Provincial' },
-  { key: 'quebec', label: 'Quebec', flag: '⚜️', region: 'Provincial' },
-  { key: 'newBrunswick', label: 'New Brunswick', flag: '🦞', region: 'Provincial' },
-  { key: 'novaScotia', label: 'Nova Scotia', flag: '🐟', region: 'Provincial' },
-  { key: 'pei', label: 'PEI', flag: '🥔', region: 'Provincial' },
-  { key: 'newfoundland', label: 'Newfoundland', flag: '🐋', region: 'Provincial' },
-  { key: 'nwt', label: 'NWT', flag: '❄️', region: 'Territorial' },
-  { key: 'yukon', label: 'Yukon', flag: '⛏️', region: 'Territorial' },
+  { key: 'canadabuys', label: 'CanadaBuys', region: 'Federal' },
+  { key: 'alberta', label: 'Alberta', region: 'Provincial' },
+  { key: 'bc', label: 'British Columbia', region: 'Provincial' },
+  { key: 'saskatchewan', label: 'Saskatchewan', region: 'Provincial' },
+  { key: 'manitoba', label: 'Manitoba', region: 'Provincial' },
+  { key: 'ontario', label: 'Ontario', region: 'Provincial' },
+  { key: 'quebec', label: 'Quebec', region: 'Provincial' },
+  { key: 'novaScotia', label: 'Nova Scotia', region: 'Provincial' },
+  { key: 'newBrunswick', label: 'New Brunswick', region: 'Provincial' },
+  { key: 'pei', label: 'PEI', region: 'Provincial' },
+  { key: 'newfoundland', label: 'Newfoundland', region: 'Provincial' },
+  { key: 'nwt', label: 'NWT', region: 'Territorial' },
+  { key: 'yukon', label: 'Yukon', region: 'Territorial' },
 ];
 
 export default function TendersPage() {
@@ -49,24 +50,22 @@ export default function TendersPage() {
     } catch (err) { console.error("Fetch error:", err); }
   };
 
-  useEffect(() => { fetchData(); const i = setInterval(fetchData, 60000); return () => clearInterval(i); }, [search]);
+  useEffect(() => { fetchData(); const i = setInterval(fetchData, 60000); return () => clearInterval(i); }, []);
 
-  const triggerScrape = async () => {
-    setScraping(true);
-    try {
-      const res = await fetch(`${API}/api/scrape`, { method: 'POST' });
-      const data = await res.json();
-      if (data.success) {
-        await fetchData();
-      }
-    } catch (err) { console.error("Scrape error:", err); }
-    setScraping(false);
-  };
-
+  // Filter tenders locally based on search — search ALL fields
   const filtered = tenders.filter(t => {
     if (filterSource !== "all" && t.source !== filterSource) return false;
-    if (search && !t.title.toLowerCase().includes(search.toLowerCase()) && !t.agency.toLowerCase().includes(search.toLowerCase())) return false;
-    return true;
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      t.title.toLowerCase().includes(q) ||
+      t.agency.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q) ||
+      t.category.toLowerCase().includes(q) ||
+      t.source.toLowerCase().includes(q) ||
+      (t.value && t.value.toLowerCase().includes(q)) ||
+      t.url.toLowerCase().includes(q)
+    );
   });
 
   const sourceStats = SOURCES.map(s => ({
@@ -74,124 +73,134 @@ export default function TendersPage() {
     count: tenders.filter(t => t.source === s.key).length,
   }));
 
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return '—';
+    try { return new Date(dateStr).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    catch { return dateStr; }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
-      <nav className="fixed top-0 w-full bg-gray-950/90 backdrop-blur-md border-b border-emerald-500/10 z-50">
-        <div className="max-w-7xl mx-auto px-8 py-4 flex justify-between items-center">
-          <Link href="/c" className="text-sm text-gray-400 hover:text-white transition font-mono">← home</Link>
-          <span className="text-xs text-emerald-400 uppercase tracking-widest font-mono">Tender Monitor</span>
+    <div style={{ minHeight: '100vh', background: '#0f172a', color: '#f1f5f9', fontFamily: "'Inter', system-ui, -apple-system, sans-serif", lineHeight: 1.6 }}>
+      {/* Nav */}
+      <nav style={{ position: 'sticky', top: 0, width: '100%', background: 'rgba(15,23,42,0.95)', backdropFilter: 'blur(8px)', borderBottom: '1px solid #1e293b', zIndex: 50, padding: '16px 0' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Link href="/c" style={{ fontSize: 14, fontWeight: 600, color: '#3b82f6', textDecoration: 'none' }}>← home</Link>
+          <span style={{ fontSize: 12, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: 1 }}>Tender Monitor</span>
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-8 pt-28 py-12">
+      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 24px' }}>
         {/* Header */}
-        <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
+        <div style={{ marginBottom: 24, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
           <div>
-            <h1 className="text-3xl font-bold font-mono text-emerald-400">// Tender Monitor</h1>
-            <p className="text-gray-500 text-sm mt-1">
-              Scanning {SOURCES.length} sources across all Canadian provinces & territories.
-              {lastScrape && <span className="ml-2">Last scan: {new Date(lastScrape).toLocaleString()}</span>}
+            <div style={{ fontSize: 13, fontWeight: 500, color: '#3b82f6', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>Procurement</div>
+            <h1 style={{ fontSize: 28, fontWeight: 700 }}>Tender Monitor</h1>
+            <p style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>
+              Scanning {SOURCES.length} sources across Canada.
+              {lastScrape && <span style={{ color: '#60a5fa' }}> Last scan: {new Date(lastScrape).toLocaleString()}</span>}
             </p>
           </div>
           <button
-            onClick={triggerScrape}
+            onClick={async () => { setScraping(true); try { await fetch(`${API}/api/scrape`, { method: 'POST' }); await fetchData(); } catch(e) {} setScraping(false); }}
             disabled={scraping}
-            className={`px-6 py-3 rounded-lg text-sm font-semibold transition font-mono flex items-center gap-2 ${scraping ? 'bg-gray-700 text-gray-400 cursor-not-allowed' : 'bg-emerald-500 text-gray-950 hover:bg-emerald-400'}`}
+            style={{ padding: '10px 24px', background: scraping ? '#1e293b' : '#3b82f6', color: scraping ? '#64748b' : '#fff', fontSize: 14, fontWeight: 500, borderRadius: 8, border: 'none', cursor: scraping ? 'not-allowed' : 'pointer' }}
           >
-            {scraping ? (
-              <>
-                <span className="animate-spin">⟳</span> Scraping...
-              </>
-            ) : (
-              <>🔄 Scrape Now</>
-            )}
+            {scraping ? 'Scraping...' : 'Scrape Now'}
           </button>
         </div>
 
         {/* Stats */}
         {stats && (
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-emerald-400 font-mono">{stats.total}</div>
-              <div className="text-xs text-gray-500 mt-1">Total Found</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 24 }}>
+            <div style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 12, padding: 16, textAlign: 'center' }}>
+              <div style={{ fontSize: 24, fontWeight: 700, color: '#3b82f6' }}>{stats.total}</div>
+              <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>Total Found</div>
             </div>
-            <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-amber-400 font-mono">{stats.new}</div>
-              <div className="text-xs text-gray-500 mt-1">New</div>
+            <div style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 12, padding: 16, textAlign: 'center' }}>
+              <div style={{ fontSize: 24, fontWeight: 700, color: '#fbbf24' }}>{stats.new}</div>
+              <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>New</div>
             </div>
-            <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-blue-400 font-mono">{stats.thisWeek}</div>
-              <div className="text-xs text-gray-500 mt-1">This Week</div>
+            <div style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 12, padding: 16, textAlign: 'center' }}>
+              <div style={{ fontSize: 24, fontWeight: 700, color: '#60a5fa' }}>{stats.thisWeek}</div>
+              <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>This Week</div>
             </div>
           </div>
         )}
 
-        {/* Source breakdown */}
-        <div className="mb-8">
-          <h2 className="text-sm uppercase tracking-widest text-gray-500 mb-3 font-mono">// Sources ({SOURCES.length})</h2>
-          <div className="flex gap-2 flex-wrap">
+        {/* Source filters */}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
+          <button
+            onClick={() => setFilterSource("all")}
+            style={{ padding: '4px 14px', borderRadius: 6, border: filterSource === "all" ? '1px solid #3b82f6' : '1px solid #334155', background: filterSource === "all" ? 'rgba(59,130,246,0.1)' : 'transparent', color: filterSource === "all" ? '#60a5fa' : '#64748b', fontSize: 12, cursor: 'pointer' }}
+          >
+            All ({tenders.length})
+          </button>
+          {sourceStats.filter(s => s.count > 0).map(s => (
             <button
-              onClick={() => setFilterSource("all")}
-              className={`text-xs px-3 py-1.5 rounded-full border transition ${filterSource === "all" ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400" : "bg-gray-800 border-gray-700 text-gray-400 hover:border-gray-600"}`}
+              key={s.key}
+              onClick={() => setFilterSource(s.key)}
+              style={{ padding: '4px 14px', borderRadius: 6, border: filterSource === s.key ? '1px solid #3b82f6' : '1px solid #334155', background: filterSource === s.key ? 'rgba(59,130,246,0.1)' : 'transparent', color: filterSource === s.key ? '#60a5fa' : '#64748b', fontSize: 12, cursor: 'pointer' }}
             >
-              All ({tenders.length})
+              {s.label} ({s.count})
             </button>
-            {sourceStats.map(s => (
-              <button
-                key={s.key}
-                onClick={() => setFilterSource(s.key)}
-                className={`text-xs px-3 py-1.5 rounded-full border transition ${filterSource === s.key ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400" : "bg-gray-800 border-gray-700 text-gray-400 hover:border-gray-600"}`}
-                title={s.region}
-              >
-                {s.flag} {s.label} ({s.count})
-              </button>
-            ))}
-          </div>
+          ))}
         </div>
 
         {/* Search */}
-        <div className="flex gap-3 mb-6">
-          <input type="text" placeholder="Search tenders..." value={search} onChange={(e) => setSearch(e.target.value)} className="bg-gray-900/50 border border-gray-800 rounded-lg px-4 py-2 text-sm text-white placeholder-gray-600 focus:border-emerald-500 focus:outline-none flex-1 min-w-[200px]" />
-          <button onClick={fetchData} className="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-400 hover:text-white hover:border-gray-600 transition">Refresh</button>
+        <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
+          <input
+            type="text"
+            placeholder="Search tenders (title, agency, description, category...)"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{ flex: 1, minWidth: 200, padding: '10px 16px', borderRadius: 8, border: '1px solid #334155', background: '#1e293b', color: '#f1f5f9', fontSize: 14, outline: 'none' }}
+          />
+          <button onClick={fetchData} style={{ padding: '10px 20px', background: '#1e293b', border: '1px solid #334155', borderRadius: 8, color: '#94a3b8', fontSize: 14, cursor: 'pointer' }}>Refresh</button>
         </div>
+
+        {/* Search results info */}
+        {search && (
+          <div style={{ fontSize: 12, color: '#64748b', marginBottom: 12 }}>
+            Showing {filtered.length} of {tenders.length} tenders matching "{search}"
+          </div>
+        )}
 
         {/* Tender list */}
         {filtered.length === 0 ? (
-          <div className="text-center py-16">
-            <p className="text-gray-500 font-mono text-lg">No tenders found.</p>
-            <p className="text-gray-600 text-sm mt-2">Click "🔄 Scrape Now" to scan all sources.</p>
+          <div style={{ textAlign: 'center', padding: 60, border: '1px dashed #334155', borderRadius: 12 }}>
+            <div style={{ fontSize: 40, marginBottom: 12 }}>🔍</div>
+            <div style={{ color: '#64748b' }}>{search ? 'No tenders match your search.' : 'No tenders found. Click "Scrape Now" to scan all sources.'}</div>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div style={{ maxHeight: 'calc(100vh - 400px)', overflowY: 'auto', border: '1px solid #1e293b', borderRadius: 12 }}>
+            {/* Table header */}
+            <div style={{ display: 'grid', gridTemplateColumns: '4fr 2fr 2fr 2fr 1fr', gap: 16, padding: '12px 20px', background: '#1e293b', borderBottom: '1px solid #334155', fontSize: 11, fontWeight: 500, color: '#64748b', textTransform: 'uppercase', letterSpacing: 0.5, position: 'sticky', top: 0 }}>
+              <div>Tender</div>
+              <div>Agency</div>
+              <div>Posted</div>
+              <div>Deadline</div>
+              <div></div>
+            </div>
+            {/* Rows */}
             {filtered.map(tender => {
               const source = SOURCES.find(s => s.key === tender.source);
               return (
-                <div key={tender.id} className="bg-gray-900/50 border border-gray-800 rounded-xl p-5 hover:border-emerald-500/30 transition">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-[200px]">
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <h3 className="text-base font-semibold font-mono text-emerald-400">{tender.title}</h3>
-                        {tender.status === "new" && <span className="text-[10px] px-2 py-0.5 bg-emerald-500/20 text-emerald-300 rounded-full border border-emerald-500/30">NEW</span>}
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-gray-500">
-                        <span>{source?.flag || '📋'}</span>
-                        <span>{tender.agency}</span>
-                        <span className="text-gray-700">•</span>
-                        <span className="text-gray-600">{source?.region || 'Unknown'}</span>
-                      </div>
+                <div key={tender.id} style={{ display: 'grid', gridTemplateColumns: '4fr 2fr 2fr 2fr 1fr', gap: 16, padding: '14px 20px', borderBottom: '1px solid #1e293b', alignItems: 'start', background: '#0f172a' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: 14, fontWeight: 500, color: '#60a5fa' }}>{tender.title}</span>
+                      {tender.status === "new" && <span style={{ fontSize: 9, padding: '2px 6px', borderRadius: 4, background: '#3b82f6', color: '#fff', fontWeight: 500 }}>NEW</span>}
                     </div>
-                    <div className="text-right shrink-0">
-                      {tender.value && <div className="text-lg font-bold text-emerald-400 font-mono">{tender.value}</div>}
-                      {tender.deadline && <div className="text-xs text-gray-500">{tender.deadline}</div>}
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 4, background: 'rgba(59,130,246,0.1)', color: '#60a5fa', border: '1px solid rgba(59,130,246,0.2)' }}>{source?.label || tender.source}</span>
+                      {tender.category && <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 4, background: 'rgba(139,92,246,0.1)', color: '#a78bfa', border: '1px solid rgba(139,92,246,0.2)' }}>{tender.category}</span>}
                     </div>
                   </div>
-                  {tender.description && <p className="text-gray-400 text-sm mt-2">{tender.description}</p>}
-                  <div className="flex items-center justify-between mt-3">
-                    <div className="flex gap-2">
-                      <span className="text-xs px-2 py-1 bg-gray-800 text-gray-400 rounded-full">{tender.category}</span>
-                      <span className="text-xs px-2 py-1 bg-gray-800 text-gray-400 rounded-full">{tender.source}</span>
-                    </div>
-                    {tender.url && <a href={tender.url} target="_blank" rel="noopener noreferrer" className="text-xs text-emerald-400 hover:text-emerald-300 font-mono">View →</a>}
+                  <div style={{ fontSize: 13, color: '#94a3b8' }}>{tender.agency || '—'}</div>
+                  <div style={{ fontSize: 13, color: '#94a3b8' }}>{formatDate(tender.postedDate)}</div>
+                  <div style={{ fontSize: 13, color: '#94a3b8' }}>{formatDate(tender.deadline)}</div>
+                  <div style={{ textAlign: 'right' }}>
+                    {tender.url && <a href={tender.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: '#3b82f6', textDecoration: 'none', fontWeight: 500 }}>View →</a>}
                   </div>
                 </div>
               );

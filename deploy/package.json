@@ -1,0 +1,9 @@
+{
+  "name": "saranshverma-site",
+  "version": "1.0.0",
+  "description": "Personal website of Saransh Verma",
+  "private": true,
+  "scripts": {
+    "deploy": "echo 'Static site ready for Cloudflare Pages'"
+  }
+}

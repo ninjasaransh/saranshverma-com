@@ -1,0 +1,9 @@
+
+# Redirect old routes to homepage
+/projects      /#projects          301
+/c/projects    /#projects          301
+/tenders       /#projects          301
+/c/tenders     /#projects          301
+
+# 404 fallback
+/*             /index.html         200
