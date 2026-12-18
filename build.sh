@@ -1,1 +1,0 @@
-cd /c/Users/Coco/saranshverma-site && npx next build 2>&1 | tail -30
