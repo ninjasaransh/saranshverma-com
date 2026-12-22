@@ -1,5 +1,7 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  esbuild: true
+  workerd: true
 minimumReleaseAgeExclude:
   - lucide-react@1.21.0

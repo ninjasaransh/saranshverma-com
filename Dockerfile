@@ -1,9 +1,6 @@
 FROM node:22-alpine
 WORKDIR /app
-RUN npm install -g next
-COPY .next ./.next
-COPY public ./public
-COPY package.json ./
-RUN npm install --production
+COPY out ./out
+COPY serve-static.js ./serve-static.js
 EXPOSE 3005
-CMD ["npx", "next", "start", "-p", "3005"]
+CMD ["node", "serve-static.js"]
